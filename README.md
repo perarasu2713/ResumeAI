@@ -43,7 +43,7 @@ experience, employers or numbers. Every score is clearly labelled as an estimate
 
 ## 🚀 Live demo
 
-> **Live app:** _add your Streamlit Cloud link here after deployment_
+> **Live app:** **[resumeai-mahisha.streamlit.app](https://resumeai-mahisha.streamlit.app)**
 >
 > Use **More → Load sample profile** on the Career Profile page to try every feature with a fictional candidate.
 
