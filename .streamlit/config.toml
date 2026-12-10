@@ -1,0 +1,23 @@
+# ResumeAI Streamlit configuration
+# Safe to commit: contains no secrets.
+
+[theme]
+font = "sans serif"
+borderColor = "#d5dbe6"
+baseRadius = "medium"
+base = "light"
+primaryColor = "#4f46e5"
+backgroundColor = "#f5f7fb"
+secondaryBackgroundColor = "#eef1f6"
+textColor = "#101828"
+
+[server]
+# Matches the 10 MB limit enforced in services/resume_parser.py
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = false

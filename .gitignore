@@ -1,0 +1,45 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Test and coverage output
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Logs and local archives
+*.log
+*.zip
+
+# Personal files downloaded or saved into the project folder.
+# Resumes, cover letters and trackers can contain real personal data.
+/*.pdf
+/*.docx
+/*.doc
+/*.csv
+/*.ics
+/*.json
+/*.html
+/*.txt
+!/requirements.txt
+!/requirements-dev.txt
+ResumeAI_backup*/
+exporters/
+uploads/
