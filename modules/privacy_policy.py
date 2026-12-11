@@ -2,7 +2,7 @@
 Public Privacy Policy page.
 
 Open to everyone, with or without an account, at
-https://resumeai-mahisha.streamlit.app/?page=privacy
+https://resumeai-perarasu.streamlit.app/?page=privacy
 Google requires this link before "Continue with Google" can be
 published for all users.
 """

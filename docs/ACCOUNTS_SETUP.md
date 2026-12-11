@@ -63,7 +63,7 @@ enter the port you use (for example `8502`). It writes
      only the test users you add can sign in. Click **Publish app** so anyone can.
 3. **Clients → Create client → Web application**. Under
    **Authorized redirect URIs** add both:
-   * `https://resumeai-mahisha.streamlit.app/oauth2callback`
+   * `https://resumeai-perarasu.streamlit.app/oauth2callback`
    * `http://localhost:8501/oauth2callback`
    * `http://localhost:8502/oauth2callback` (if you run on port 8502)
 4. Copy the **Client ID** and **Client secret**.
@@ -77,7 +77,7 @@ enter the port you use (for example `8502`). It writes
 
    ```toml
    [auth]
-   redirect_uri = "https://resumeai-mahisha.streamlit.app/oauth2callback"
+   redirect_uri = "https://resumeai-perarasu.streamlit.app/oauth2callback"
    cookie_secret = "PASTE_THE_RANDOM_TEXT"
 
    [auth.google]

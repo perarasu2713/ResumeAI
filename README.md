@@ -7,7 +7,7 @@
 Build an ATS-friendly resume from your own facts, tailor it to any job, check it like a recruiter,<br>
 practise the interview and track every application. Sign in with email or Google, and your work is saved to your account.
 
-[![Live app](https://img.shields.io/badge/Live%20app-resumeai--mahisha.streamlit.app-FF4B4B?logo=streamlit&logoColor=white)](https://resumeai-mahisha.streamlit.app)
+[![Live app](https://img.shields.io/badge/Live%20app-resumeai--perarasu.streamlit.app-FF4B4B?logo=streamlit&logoColor=white)](https://resumeai-perarasu.streamlit.app)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.56-FF4B4B?logo=streamlit&logoColor=white)
 ![Google Gemini](https://img.shields.io/badge/AI-Gemini%20%2B%20Groq%20backup-4285F4?logo=google&logoColor=white)
@@ -48,13 +48,13 @@ experience, employers or numbers. Every score is clearly labelled as an estimate
 
 ## 🚀 Live app
 
-> **🌐 [resumeai-mahisha.streamlit.app](https://resumeai-mahisha.streamlit.app)**
+> **🌐 [resumeai-perarasu.streamlit.app](https://resumeai-perarasu.streamlit.app)**
 >
 > 1. Click **Continue with Google**, or choose **Create account** and sign up with email and password.
 > 2. Open **Personal Information → More → Load sample profile** to try every feature with a fictional candidate.
 > 3. Your work saves automatically. Log out, log back in from any device, and it is all still there.
 >
-> 🔒 **Privacy Policy:** [resumeai-mahisha.streamlit.app/?page=privacy](https://resumeai-mahisha.streamlit.app/?page=privacy)
+> 🔒 **Privacy Policy:** [resumeai-perarasu.streamlit.app/?page=privacy](https://resumeai-perarasu.streamlit.app/?page=privacy)
 
 ---
 
@@ -381,7 +381,7 @@ flowchart LR
     DEV[Laptop<br>code + .env] -->|git push| GH[GitHub<br>code only, no secrets]
     GH -->|auto redeploy| SC[Streamlit Community Cloud]
     SEC[(Streamlit Secrets<br>Gemini · Groq · Supabase · Google)] --> SC
-    SC --> LIVE[🌐 resumeai-mahisha.streamlit.app]
+    SC --> LIVE[🌐 resumeai-perarasu.streamlit.app]
     LIVE <--> SB[(Supabase<br>accounts + work)]
     LIVE <--> GO[Google sign-in]
     LIVE --> AI[Gemini / Groq]
@@ -408,7 +408,7 @@ flowchart LR
    SUPABASE_SECRET_KEY = "your_supabase_secret_key"
 
    [auth]
-   redirect_uri = "https://resumeai-mahisha.streamlit.app/oauth2callback"
+   redirect_uri = "https://resumeai-perarasu.streamlit.app/oauth2callback"
    cookie_secret = "a_long_random_string"
 
    [auth.google]
@@ -421,9 +421,9 @@ flowchart LR
 
 1. [console.cloud.google.com](https://console.cloud.google.com) → create a project → **Google Auth Platform → Get started** (app name, support email, **External**, contact email).
 2. **Clients → Create client → Web application**, with these **Authorized redirect URIs**:
-   - `https://resumeai-mahisha.streamlit.app/oauth2callback`
+   - `https://resumeai-perarasu.streamlit.app/oauth2callback`
    - `http://localhost:8502/oauth2callback` (local testing)
-3. **Branding:** home page `https://resumeai-mahisha.streamlit.app`, privacy policy `https://resumeai-mahisha.streamlit.app/?page=privacy`, authorized domain, developer email → **Save**.
+3. **Branding:** home page `https://resumeai-perarasu.streamlit.app`, privacy policy `https://resumeai-perarasu.streamlit.app/?page=privacy`, authorized domain, developer email → **Save**.
 4. **Audience → Publish app → In production.** Anyone with a Google account can now sign in (only name and email are requested).
 
 ### Step 4 · Release checklist
@@ -514,7 +514,7 @@ Each test uses its own throw-away database; network calls are faked. A manual ch
 - Phrase Library content uses `[placeholders]` for anything the user must supply, and the Apply-Ready check flags any left behind.
 - Scores (ATS, match, readiness, interview) are **estimates**, not results from a commercial ATS.
 - Text sent to AI goes to Google Gemini, and to Groq only when the backup is switched on and Gemini is busy or out of quota. On free tiers, providers may use submitted content to improve their products, so users are advised not to enter sensitive data.
-- Accounts and work are stored in Supabase, visible only to their owner, and can be deleted at any time from **Settings**. Full details: [Privacy Policy](https://resumeai-mahisha.streamlit.app/?page=privacy).
+- Accounts and work are stored in Supabase, visible only to their owner, and can be deleted at any time from **Settings**. Full details: [Privacy Policy](https://resumeai-perarasu.streamlit.app/?page=privacy).
 
 ---
 

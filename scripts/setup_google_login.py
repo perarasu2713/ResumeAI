@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SECRETS = ROOT / ".streamlit" / "secrets.toml"
-LIVE_URL = "https://resumeai-mahisha.streamlit.app"
+LIVE_URL = "https://resumeai-perarasu.streamlit.app"
 METADATA = "https://accounts.google.com/.well-known/openid-configuration"
 
 
