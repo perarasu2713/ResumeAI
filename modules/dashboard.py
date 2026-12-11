@@ -59,7 +59,7 @@ def _navigate(page):
 
 def _start_import():
     st.session_state.nav_page = "Personal Information"
-    st.session_state["pf_flash"] = "Click “Import from resume” below and upload your current resume."
+    st.session_state["pf_panel"] = "import"  # open the upload panel straight away
 
 
 def _hero_copy(name):

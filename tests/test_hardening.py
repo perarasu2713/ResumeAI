@@ -126,3 +126,30 @@ def test_sidebar_shows_remaining_requests(monkeypatch):
 
     bodies = " ".join(element.proto.body for element in app.sidebar.get("html"))
     assert "<b>35</b> of 40" in bodies
+
+
+def test_import_panel_stays_open_inline_not_in_a_popover():
+    """Phones close pop-ups when the file picker opens, so uploads use an inline panel."""
+    app = AppTest.from_file("app.py", default_timeout=30)
+    app.session_state["nav_page"] = "Personal Information"
+    app.run()
+
+    app.button(key="pf_import_toggle").click().run()
+    assert not app.exception
+    assert app.session_state["pf_panel"] == "import"
+    assert app.button(key="pf_import_go").disabled  # nothing uploaded yet
+
+    app.run()  # a rerun (as after choosing a file) keeps the panel open
+    assert app.session_state["pf_panel"] == "import"
+
+    app.button(key="pf_import_close").click().run()
+    assert app.session_state["pf_panel"] is None
+
+
+def test_dashboard_import_button_opens_the_upload_panel():
+    app = AppTest.from_file("app.py", default_timeout=30)
+    app.run()
+    app.button(key="hero_import").click().run()
+    assert not app.exception
+    assert app.session_state["nav_page"] == "Personal Information"
+    assert app.session_state["pf_panel"] == "import"

@@ -481,36 +481,87 @@ def _language_fields(entry):
 # Toolbar: import, sample, save and load
 # ---------------------------------------------------------------
 
+PANEL_KEY = "pf_panel"
+
+
+def _toggle_panel(name):
+    st.session_state[PANEL_KEY] = None if st.session_state.get(PANEL_KEY) == name else name
+
+
+def _close_panel():
+    st.session_state[PANEL_KEY] = None
+
+
+def _import_panel():
+    """
+    Upload panel shown inline under the toolbar. It is not a pop-up, so it
+    stays open while a phone shows its file picker and after the upload.
+    """
+
+    with st.container(key="pf_import_panel", border=True):
+        st.markdown("**📥 Import from your resume**")
+        st.caption("Upload your existing PDF or Word resume. The AI copies your details into the form. "
+                   "Nothing is invented. This replaces the current profile.")
+        uploaded = st.file_uploader("Resume file (PDF or Word)", type=["pdf", "docx"], key="pf_import_file")
+
+        go, close = st.columns([2, 1])
+        with go:
+            clicked = st.button("Import details", type="primary", key="pf_import_go", use_container_width=True,
+                                disabled=uploaded is None)
+        with close:
+            st.button("Close", key="pf_import_close", use_container_width=True, on_click=_close_panel)
+
+        if clicked:
+            try:
+                with st.spinner("Reading your resume..."):
+                    imported = import_profile_from_resume(uploaded)
+                _replace_profile(imported)
+                st.session_state[PANEL_KEY] = None
+                st.session_state["pf_flash"] = "Your resume was imported. Please review every section."
+                st.rerun()
+            except Exception as error:
+                log_error("Profile import failed", error)
+                st.error(friendly_error_message(error))
+
+
+def _open_panel(profile):
+
+    with st.container(key="pf_open_panel", border=True):
+        st.markdown("**📂 Open a saved profile file**")
+        st.caption("Load a profile file you downloaded earlier. This replaces the current profile.")
+        saved = st.file_uploader("Profile file (.json)", type=["json"], key="pf_json_file")
+
+        go, close = st.columns([2, 1])
+        with go:
+            clicked = st.button("Load profile", type="primary", key="pf_json_go", use_container_width=True,
+                                disabled=saved is None)
+        with close:
+            st.button("Close", key="pf_json_close", use_container_width=True, on_click=_close_panel)
+
+        if clicked:
+            try:
+                _replace_profile(profile_from_json(saved.getvalue().decode("utf-8")))
+                st.session_state[PANEL_KEY] = None
+                st.session_state["pf_flash"] = "Profile loaded."
+                st.rerun()
+            except (ValueError, UnicodeDecodeError) as error:
+                st.error(str(error) if isinstance(error, ValueError) else "This file could not be read.")
+
+
 def _toolbar(profile):
 
     col1, col2, col3, col4 = st.columns(4)
+    panel = st.session_state.get(PANEL_KEY)
 
     with col1:
-        with st.popover("Import from resume", icon="📥", use_container_width=True):
-            st.caption("Upload your existing PDF or Word resume. The AI copies your details into the form. Nothing is invented. This replaces the current profile.")
-            uploaded = st.file_uploader("Resume file", type=["pdf", "docx"], key="pf_import_file", label_visibility="collapsed")
-            if st.button("Import details", type="primary", key="pf_import_go", use_container_width=True, disabled=uploaded is None):
-                try:
-                    with st.spinner("Reading your resume..."):
-                        imported = import_profile_from_resume(uploaded)
-                    _replace_profile(imported)
-                    st.session_state["pf_flash"] = "Your resume was imported. Please review every section."
-                    st.rerun()
-                except Exception as error:
-                    log_error("Profile import failed", error)
-                    st.error(friendly_error_message(error))
+        st.button("Import from resume", icon="📥", key="pf_import_toggle", use_container_width=True,
+                  type="primary" if panel == "import" else "secondary",
+                  on_click=_toggle_panel, args=("import",))
 
     with col2:
-        with st.popover("Open saved profile", icon="📂", use_container_width=True):
-            st.caption("Load a profile file you downloaded earlier. This replaces the current profile.")
-            saved = st.file_uploader("Profile file", type=["json"], key="pf_json_file", label_visibility="collapsed")
-            if st.button("Load profile", type="primary", key="pf_json_go", use_container_width=True, disabled=saved is None):
-                try:
-                    _replace_profile(profile_from_json(saved.getvalue().decode("utf-8")))
-                    st.session_state["pf_flash"] = "Profile loaded."
-                    st.rerun()
-                except (ValueError, UnicodeDecodeError) as error:
-                    st.error(str(error) if isinstance(error, ValueError) else "This file could not be read.")
+        st.button("Open saved profile", icon="📂", key="pf_open_toggle", use_container_width=True,
+                  type="primary" if panel == "open" else "secondary",
+                  on_click=_toggle_panel, args=("open",))
 
     with col3:
         st.download_button(
@@ -533,6 +584,11 @@ def _toolbar(profile):
             if st.button("Clear profile", key="pf_clear", use_container_width=True):
                 _replace_profile(new_profile())
                 st.rerun()
+
+    if panel == "import":
+        _import_panel()
+    elif panel == "open":
+        _open_panel(profile)
 
 
 # ---------------------------------------------------------------
