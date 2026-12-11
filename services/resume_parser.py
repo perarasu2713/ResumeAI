@@ -8,6 +8,40 @@ from pypdf import PdfReader
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
 
+def detect_resume_kind(file_name, file_bytes):
+    """
+    Return "pdf", "docx" or None.
+
+    Phones do not always give a file its real name or type (Android can
+    hand over "Resume" with no extension, or a generic file type), so the
+    file's own contents decide when the name does not.
+    """
+
+    name = (file_name or "").lower()
+
+    if name.endswith(".pdf"):
+        return "pdf"
+    if name.endswith(".docx"):
+        return "docx"
+
+    head = (file_bytes or b"")[:1024]
+
+    if b"%PDF-" in head:
+        return "pdf"
+
+    if head.startswith(b"PK"):
+        try:
+            import zipfile
+
+            with zipfile.ZipFile(BytesIO(file_bytes)) as archive:
+                if "word/document.xml" in archive.namelist():
+                    return "docx"
+        except Exception:
+            return None
+
+    return None
+
+
 def extract_resume(uploaded_file):
     """
     Extract text plus document facts used by the ATS checks.
@@ -17,16 +51,16 @@ def extract_resume(uploaded_file):
     """
 
     text = extract_resume_text(uploaded_file)
-    name = uploaded_file.name.lower()
+    kind = detect_resume_kind(uploaded_file.name, uploaded_file.getvalue())
     pages = None
 
-    if name.endswith(".pdf"):
+    if kind == "pdf":
         try:
             pages = len(PdfReader(BytesIO(uploaded_file.getvalue())).pages)
         except Exception:
             pages = None
 
-    return {"text": text, "pages": pages, "file_type": "pdf" if name.endswith(".pdf") else "docx"}
+    return {"text": text, "pages": pages, "file_type": kind or "docx"}
 
 
 def extract_resume_text(uploaded_file):
@@ -55,16 +89,25 @@ def extract_resume_text(uploaded_file):
     if len(file_bytes) > MAX_FILE_SIZE:
         raise ValueError("File size must not exceed 10 MB.")
 
+    kind = detect_resume_kind(file_name, file_bytes)
+
     try:
-        if file_name.endswith(".pdf"):
+        if kind == "pdf":
             text = _extract_pdf_text(file_bytes)
 
-        elif file_name.endswith(".docx"):
+        elif kind == "docx":
             text = _extract_docx_text(file_bytes)
+
+        elif file_name.endswith(".doc"):
+            raise ValueError(
+                "Old Word (.doc) files are not supported. In Word or Google Docs, save the resume "
+                "as PDF or .docx and upload that file."
+            )
 
         else:
             raise ValueError(
-                "Unsupported file format. Please upload a PDF or DOCX file."
+                "Unsupported file format. Please upload a PDF or Word (.docx) resume. "
+                "Photos and images of a resume cannot be read."
             )
 
     except ValueError:

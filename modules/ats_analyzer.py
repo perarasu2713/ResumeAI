@@ -56,8 +56,7 @@ def _resume_input():
 
     uploaded = st.file_uploader(
         "Upload your resume (PDF or Word, up to 10 MB)",
-        type=["pdf", "docx"],
-        key="ats_file",
+        key="ats_file",  # no type filter: phones often send files without a usable name or type
     )
 
     if uploaded is None:

@@ -502,7 +502,12 @@ def _import_panel():
         st.markdown("**📥 Import from your resume**")
         st.caption("Upload your existing PDF or Word resume. The AI copies your details into the form. "
                    "Nothing is invented. This replaces the current profile.")
-        uploaded = st.file_uploader("Resume file (PDF or Word)", type=["pdf", "docx"], key="pf_import_file")
+        uploaded = st.file_uploader(
+            "Resume file (PDF or Word, up to 10 MB)",
+            key="pf_import_file",
+            help="Choose your resume from Files, Downloads or Drive. The file type is checked after upload, "
+                 "so it also works when a phone hides the file name.",
+        )
 
         go, close = st.columns([2, 1])
         with go:

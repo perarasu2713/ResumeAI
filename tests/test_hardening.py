@@ -153,3 +153,31 @@ def test_dashboard_import_button_opens_the_upload_panel():
     assert not app.exception
     assert app.session_state["nav_page"] == "Personal Information"
     assert app.session_state["pf_panel"] == "import"
+
+
+def test_resume_type_is_detected_from_contents_when_phone_hides_the_name():
+    from io import BytesIO
+    from docx import Document
+    from reportlab.pdfgen import canvas
+    from services.resume_parser import detect_resume_kind, extract_resume_text
+
+    pdf = BytesIO(); c = canvas.Canvas(pdf); c.drawString(100, 750, "Aarav Sharma Python Developer"); c.save()
+    doc = BytesIO(); d = Document(); d.add_paragraph("Aarav Sharma Python Developer"); d.save(doc)
+
+    assert detect_resume_kind("Resume", pdf.getvalue()) == "pdf"
+    assert detect_resume_kind("document:1234", doc.getvalue()) == "docx"
+    assert detect_resume_kind("photo.jpg", b"\xff\xd8\xff\xe0 not a resume") is None
+
+    class Upload:
+        def __init__(self, name, data):
+            self.name, self._data = name, data
+
+        def getvalue(self):
+            return self._data
+
+    assert "Aarav Sharma" in extract_resume_text(Upload("Resume", pdf.getvalue()))
+    assert "Aarav Sharma" in extract_resume_text(Upload("Resume", doc.getvalue()))
+    with pytest.raises(ValueError, match="PDF or Word"):
+        extract_resume_text(Upload("photo.jpg", b"\xff\xd8\xff\xe0 not a resume"))
+    with pytest.raises(ValueError, match=r"\.doc"):
+        extract_resume_text(Upload("old.doc", b"\xd0\xcf\x11\xe0 old word"))

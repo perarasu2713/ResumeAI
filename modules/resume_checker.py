@@ -35,7 +35,7 @@ def resume_source(key):
         return st.text_area("Resume text", height=220, max_chars=30000, key=f"{key}_paste",
                             placeholder="Paste your resume. Bullets should start with -, • or *.")
 
-    uploaded = st.file_uploader("Resume file", type=["pdf", "docx"], key=f"{key}_upload")
+    uploaded = st.file_uploader("Resume file (PDF or Word, up to 10 MB)", key=f"{key}_upload")
 
     if uploaded is None:
         return ""
