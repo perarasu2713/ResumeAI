@@ -8,9 +8,10 @@ the backup switch it on explicitly with a fake connection.
 """
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 from config.settings import GroqSettings
-from services import groq_service
+from services import groq_service, storage_service
 
 
 DISABLED = GroqSettings(api_key="", model="test-model", max_output_tokens=4096, timeout_seconds=25)
@@ -30,3 +31,39 @@ def _groq_backup_off(monkeypatch, request):
 
     monkeypatch.setattr(groq_service, "_post", blocked)
     monkeypatch.setattr(groq_service, "_get", blocked)
+
+
+TEST_USER = {"provider": "password", "email": "tester@example.com", "name": "Test User"}
+
+
+@pytest.fixture(autouse=True)
+def _isolated_accounts(monkeypatch, tmp_path, request):
+    """
+    Every test uses its own throw-away SQLite database and never the
+    developer's Supabase project or local data folder.
+
+    App tests start logged in as a test user, unless marked
+    login_page, so the existing page tests keep testing the pages.
+    """
+
+    if "live" in request.keywords:
+        return
+
+    monkeypatch.setenv("RESUMEAI_DB_PATH", str(tmp_path / "accounts.db"))
+    monkeypatch.setenv("SUPABASE_URL", "")
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", "")
+    storage_service.reset_store()
+
+    if "login_page" not in request.keywords:
+        original = AppTest.from_file.__func__
+
+        def logged_in(cls, *args, **kwargs):
+            app = original(cls, *args, **kwargs)
+            app.session_state["auth_user"] = dict(TEST_USER)
+            return app
+
+        monkeypatch.setattr(AppTest, "from_file", classmethod(logged_in))
+
+    yield
+
+    storage_service.reset_store()

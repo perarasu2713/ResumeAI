@@ -171,7 +171,7 @@ def render_templates():
                         <span style="font-weight:700; font-size:15.5px; color:#101828;">{ui.clean(name)}</span>
                         <span style="display:flex; gap:4px;">{ui.pill(template.get("category", ""), "neutral")}{ui.pill(f"ATS: {template['ats']}", _ats_tone(template['ats']))}</span>
                     </div>
-                    <div style="font-size:12.5px; color:#5d6b82; margin:4px 0 8px; min-height:36px;">{ui.clean(template['best_for'])}</div>
+                    <div style="font-size:12.5px; line-height:18px; color:#5d6b82; margin:4px 0 8px; height:36px; overflow:hidden;">{ui.clean(template['best_for'])}</div>
                     """
                 )
 

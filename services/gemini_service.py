@@ -327,22 +327,28 @@ def generate_text(prompt, system_instruction=None):
 
         last_code = getattr(last_error, "code", None)
 
-        # Optional backup: when Gemini's quota is used up and a Groq key
-        # is configured, answer with Groq instead of showing an error.
+        # Optional backup: when Gemini's quota is used up, or Gemini is still
+        # overloaded after the retries, and a Groq key is configured, answer
+        # with Groq instead of showing an error.
         quota_reached = last_code == 429 or any(item.endswith("=429") for item in failures)
+        gemini_busy = last_code != 404 and last_error is not None
 
-        if quota_reached and groq_service.is_enabled():
+        if (quota_reached or gemini_busy) and groq_service.is_enabled():
             try:
                 text = groq_service.generate_with_groq(prompt, system_instruction)
             except Exception as backup_error:
                 logger.error("Backup provider failed: %r", backup_error)
+                reason = quota_message(last_error) if quota_reached else (
+                    "Google's Gemini AI is overloaded right now. Your inputs are kept: please try again in a minute."
+                )
                 raise AIServiceError(
-                    quota_message(last_error) + " The backup AI is also unavailable right now.",
+                    reason + " The backup AI is also unavailable right now.",
                     technical_detail=f"Gemini: {last_error!r}; Groq: {backup_error!r}",
                 ) from backup_error
 
             label = groq_service.model_label()
-            logger.warning("Gemini quota reached. Answered by backup provider: %s", label)
+            logger.warning("Gemini %s. Answered by backup provider: %s",
+                           "quota reached" if quota_reached else "overloaded", label)
             _notify_backup(label)
             return text
 

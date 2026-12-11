@@ -175,7 +175,6 @@ a { color: var(--primary) !important; text-underline-offset: 3px; }
 .stDownloadButton button[kind="primary"]:hover {
     background: linear-gradient(135deg, var(--primary-dark) 0%, #1d4ed8 100%);
     color: #ffffff;
-    transform: translateY(-1px);
     box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08), 0 10px 22px -8px rgba(79, 70, 229, 0.7);
 }
 
@@ -353,6 +352,118 @@ div[data-testid="stVerticalBlock"][class*="st-key-"] { scroll-margin-top: 80px; 
     align-self: flex-start;
 }
 
+/* Career Profile: the form card stretches to the height of the
+   preview column, so no empty gap is left under short tabs. */
+[data-testid="stColumn"]:has(.st-key-profile_form) {
+    display: flex;
+    flex-direction: column;
+}
+[data-testid="stColumn"]:has(.st-key-profile_form) > [data-testid="stVerticalBlock"] {
+    flex: 1 1 auto;
+}
+[data-testid="stLayoutWrapper"]:has(> .st-key-profile_form) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+}
+.st-key-profile_form {
+    flex: 1 1 auto;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 14px);
+    padding: 18px 22px 22px;
+    box-shadow: var(--shadow-sm, 0 1px 2px rgba(16, 24, 40, 0.05));
+}
+/* The live preview fits the screen, so the sticky panel stays in view */
+[data-testid="stColumn"]:has(.rai-sticky) .rai-paper {
+    max-height: max(340px, calc(100vh - 470px));
+}
+
+/* Sidebar account card */
+.rai-account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin: 4px 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+.rai-account-avatar {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.rai-account-text { min-width: 0; line-height: 1.25; }
+.rai-account-text b { display: block; font-size: 13.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rai-account-text span { display: block; font-size: 11.5px; color: var(--muted, #667085); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Account badge and fixed account buttons in the sidebar */
+.rai-account { position: relative; }
+.rai-account-text { flex: 1; }
+.rai-account-badge {
+    flex: none;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    background: var(--primary-soft);
+    border-radius: 999px;
+    padding: 3px 8px;
+}
+.st-key-account_actions { margin: 0 0 6px; }
+.st-key-account_actions .stButton button { min-height: 36px; padding: 0 10px; font-size: 13px; box-shadow: none; }
+
+/* Account Settings page: equal, fixed cards */
+div[class*="st-key-acc_card_"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 22px 24px 22px;
+    margin-bottom: 16px;
+}
+div[class*="st-key-acc_card_"] [data-testid="stForm"] { border: 0; padding: 0; }
+.rai-acc-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 6px; }
+.rai-acc-icon {
+    flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    font-size: 20px; background: var(--primary-soft);
+}
+.rai-acc-head.danger .rai-acc-icon { background: #fef3f2; }
+.rai-acc-head h3 { margin: 0; font-size: 17px; color: var(--text); font-weight: 700; padding: 0; }
+.rai-acc-head p { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; }
+.rai-acc-rows { margin-top: 10px; border-top: 1px solid var(--border); }
+.rai-acc-row {
+    display: flex; justify-content: space-between; gap: 16px; padding: 11px 0;
+    border-bottom: 1px solid var(--border); font-size: 14px;
+}
+.rai-acc-row span { color: var(--muted); }
+.rai-acc-row b { color: var(--text); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.rai-acc-note { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 10px 0 6px; }
+.st-key-acc_card_danger { border-color: #fecdca; }
+.st-key-acc_card_danger .stButton button[kind="primary"] {
+    background: #d92d20; border-color: #b42318; box-shadow: none;
+}
+.st-key-acc_card_danger .stButton button[kind="primary"]:hover { background: #b42318; }
+.st-key-acc_card_danger .stButton button:disabled { background: #fda29b; border-color: #fda29b; color: #fff; }
+
+/* Equal-height cards: a card that is the only item in a column fills the
+   row height, so cards in one row always line up. */
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"] > [data-testid="stVerticalBlock"] { height: 100%; }
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:only-child:has(.rai-card),
+[data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:only-child:has(.rai-card) > [data-testid="stHtml"] {
+    flex: 1 1 auto;
+    height: 100%;
+}
+
 /* ================= Page header (banner) ================= */
 
 .rai-eyebrow {
@@ -498,7 +609,6 @@ div[class*="st-key-tool_card_"] {
 }
 
 div[class*="st-key-tool_card_"]:hover {
-    transform: translateY(-3px);
     box-shadow: var(--shadow-md);
     border-color: #c9cff0;
 }
@@ -768,7 +878,7 @@ div[class*="st-key-tool_card_"]:hover .stButton button {
     box-shadow: 0 10px 24px -10px rgba(251, 191, 36, 0.9) !important;
 }
 
-.st-key-hero_start button:hover { background: #fcd34d !important; transform: translateY(-1px); }
+.st-key-hero_start button:hover { background: #fcd34d !important; }
 
 .st-key-hero_import button {
     font-size: 14.5px !important;
@@ -835,7 +945,6 @@ div[class*="st-key-tool_card_"]:hover .stButton button {
     right: 28%;
     top: 10px;
     transform: rotateY(12deg) rotateZ(-3deg);
-    animation: rai-float 6s ease-in-out infinite;
 }
 
 .rai-doc .l { height: 6px; border-radius: 4px; background: #e9ecf3; margin: 7px 0; }
@@ -977,6 +1086,8 @@ div[class*="st-key-tool_card_"]:hover .stButton button {
     .rai-steps { grid-template-columns: repeat(2, 1fr); }
     .st-key-cta_band { padding: 26px 22px; }
     [data-testid="stColumn"]:has(.rai-sticky) { position: static; }
+    .st-key-profile_form { padding: 14px 14px 18px; }
+    [data-testid="stColumn"]:has(.rai-sticky) .rai-paper { max-height: 560px; }
 }
 
 @media (max-width: 560px) {

@@ -190,8 +190,8 @@ def notice(icon, text):
 
 
 PRIVACY_TEXT = (
-    "Privacy: your details stay in this browser session and are not "
-    "saved in a database. To generate content, the text you enter is "
+    "Privacy: your work is saved to your own account and only you can "
+    "see it. To generate content, the text you enter is "
     "sent to Google's Gemini AI. On Gemini's free tier, Google may use "
     "submitted content to improve its products, so avoid entering "
     "sensitive data such as ID numbers. Always review AI-generated "
@@ -206,7 +206,7 @@ def privacy_text():
 
     if get_groq_settings().enabled:
         return PRIVACY_TEXT + (
-            " When Gemini's daily limit is reached, requests are sent to the backup "
+            " When Gemini is overloaded or its daily limit is reached, requests are sent to the backup "
             "provider Groq instead, under Groq's own terms."
         )
 

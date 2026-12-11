@@ -138,11 +138,23 @@ def test_no_fallback_when_gemini_works(fake_gemini, groq_on):
     assert groq_on.calls == []
 
 
-def test_no_fallback_for_overload_without_quota(fake_gemini, groq_on):
+def test_overloaded_gemini_falls_back_to_groq(fake_gemini, groq_on):
+    fake_gemini.script = {"primary-model": _api_error(503), "fallback-model": _api_error(503)}
+    assert gemini_service.generate_text("Prompt") == "Backup answer"
+    assert len(groq_on.calls) == 1
+
+
+def test_overload_without_backup_key_keeps_the_busy_message(fake_gemini):
     fake_gemini.script = {"primary-model": _api_error(503), "fallback-model": _api_error(503)}
     with pytest.raises(AIServiceError, match="overloaded"):
         gemini_service.generate_text("Prompt")
-    assert groq_on.calls == []
+
+
+def test_overload_and_backup_down_gives_clear_message(fake_gemini, groq_on):
+    groq_on.response = FakeResponse(503, {"error": {"message": "busy"}})
+    fake_gemini.script = {"primary-model": _api_error(503), "fallback-model": _api_error(503)}
+    with pytest.raises(AIServiceError, match="backup AI is also unavailable"):
+        gemini_service.generate_text("Prompt")
 
 
 def test_no_fallback_for_bad_request(fake_gemini, groq_on):

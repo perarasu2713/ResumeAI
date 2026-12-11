@@ -32,7 +32,8 @@ from modules.portfolio_website import render_portfolio_website
 from modules.phrase_library import render_phrase_library
 from modules.resume_examples import render_resume_examples
 from modules.application_kit import render_application_kit
-from services import gemini_service
+from modules.login import require_login, log_out, delete_account
+from services import gemini_service, workspace_service
 
 
 logging.basicConfig(
@@ -60,7 +61,7 @@ def _backup_answer_used(label):
 
     st.session_state["ai_backup_uses"] = st.session_state.get("ai_backup_uses", 0) + 1
     st.toast(
-        f"Gemini's daily limit is used up, so this answer was written by the backup AI "
+        f"Gemini was busy or out of quota, so this answer was written by the backup AI "
         f"({label}). Please review it carefully.",
         icon="🔁",
     )
@@ -68,7 +69,29 @@ def _backup_answer_used(label):
 
 gemini_service.set_backup_notifier(_backup_answer_used)
 
-selected_page = render_sidebar()
+# Only logged-in users get past this line; others see the login page.
+current_user = require_login()
+
+
+def _request(action):
+    st.session_state["_account_action"] = action
+
+
+account_action = st.session_state.pop("_account_action", None)
+if account_action == "logout":
+    log_out()
+elif account_action == "delete":
+    delete_account()
+
+selected_page = render_sidebar(
+    current_user,
+    on_logout=lambda: _request("logout"),
+    on_delete=lambda: _request("delete"),
+)
+
+login_flash = st.session_state.pop("login_flash", None)
+if login_flash:
+    st.toast(login_flash, icon="👋")
 
 
 PAGE_RENDERERS = {
@@ -149,8 +172,20 @@ def render_page(page):
         )
 
 
-configuration_warning()
-render_page(selected_page)
+if selected_page == "Account Settings":
+    from modules.account_settings import render_account_settings
+
+    render_account_settings(
+        current_user,
+        on_logout=lambda: _request("logout"),
+        on_delete=lambda: _request("delete"),
+    )
+else:
+    configuration_warning()
+    render_page(selected_page)
+
+# Save the user's work to their account whenever something changed.
+workspace_service.save_if_changed(st.session_state, current_user)
 
 
 st.html(

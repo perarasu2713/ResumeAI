@@ -520,7 +520,7 @@ def _toolbar(profile):
             mime="application/json",
             icon="💾",
             use_container_width=True,
-            help="Your profile is not stored on a server. Download it to continue later.",
+            help="Your profile is already saved to your account. This file is an extra offline copy.",
         )
 
     with col4:
@@ -564,7 +564,7 @@ def render_personal_information():
 
     left, right = st.columns([1.5, 1], gap="large")
 
-    with left:
+    with left, st.container(key="profile_form"):
         tabs = st.tabs(["Contact", "Target job", "Education", "Experience", "Projects", "Skills", "More"])
 
         with tabs[0]:

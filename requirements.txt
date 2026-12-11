@@ -8,3 +8,4 @@ Pillow==12.3.0
 python-dotenv==1.2.4
 json-repair==0.64.10
 pydantic==2.14.4
+Authlib==1.9.11

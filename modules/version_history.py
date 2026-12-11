@@ -184,7 +184,7 @@ def _backup(versions):
 
     with col1:
         st.markdown("**Back up**")
-        st.caption("Versions live in this browser session. Download them to keep them.")
+        st.caption("Versions are saved to your account. Download a backup file if you want an offline copy.")
         st.download_button("Download versions (JSON)", data=versions_to_json(versions),
                            file_name=safe_filename("ResumeAI_Versions", date.today().isoformat(), extension="json"),
                            mime="application/json", icon="⬇️", disabled=not versions, key="versions_download")

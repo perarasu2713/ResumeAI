@@ -43,3 +43,7 @@ desktop.ini
 ResumeAI_backup*/
 exporters/
 uploads/
+
+# Local account database (development only)
+data/
+*.db

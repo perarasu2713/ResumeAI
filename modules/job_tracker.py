@@ -432,4 +432,4 @@ def render_job_tracker():
     with tab_files:
         _import_export(jobs)
 
-    ui.notice("🔒", "Your tracker lives in this browser session only. Download the CSV to keep it, and import it next time.")
+    ui.notice("🔒", "Your tracker is saved to your account and only you can see it. Download the CSV if you want a spreadsheet copy.")

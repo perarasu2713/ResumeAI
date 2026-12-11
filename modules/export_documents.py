@@ -48,8 +48,8 @@ def render_export_documents():
     ui.page_header(
         "⬇️",
         "Export Documents",
-        "Download everything you created in this session. Nothing is stored "
-        "on a server, so download your files before closing the browser.",
+        "Download everything you have created as PDF, Word or text. Your work is also "
+        "saved to your account, so you can come back to it any time.",
         eyebrow="Step 4 of 4",
     )
 
@@ -168,4 +168,4 @@ def render_export_documents():
             )
 
     st.write("")
-    ui.notice("ℹ️", "Nothing is stored on a server. Download your documents, and save your profile file from Career Profile, before closing the browser.")
+    ui.notice("ℹ️", "Your documents are saved to your account automatically. Download a copy whenever you need to send or keep one offline.")

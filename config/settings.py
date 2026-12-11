@@ -206,3 +206,61 @@ def get_groq_settings():
         max_output_tokens=min(_read_int("GROQ_MAX_TOKENS", DEFAULT_GROQ_MAX_TOKENS), 8192),
         timeout_seconds=_read_int("GEMINI_TIMEOUT_SECONDS", DEFAULT_TIMEOUT_SECONDS),
     )
+
+
+# ---------------------------------------------------------------
+# Accounts and saved work
+# ---------------------------------------------------------------
+
+DEFAULT_LOCAL_DB = BASE_DIR / "data" / "resumeai.db"
+
+
+@dataclass(frozen=True)
+class StorageSettings:
+    """Where user accounts and saved work are kept."""
+
+    supabase_url: str
+    supabase_key: str
+    local_db_path: str
+
+    @property
+    def uses_supabase(self):
+        return bool(self.supabase_url and self.supabase_key)
+
+
+def get_storage_settings():
+    """
+    Supabase is used when SUPABASE_URL and SUPABASE_SECRET_KEY are set
+    (required on Streamlit Cloud, where local files are wiped on restart).
+    Otherwise a local SQLite file is used, which suits a laptop.
+    """
+
+    return StorageSettings(
+        supabase_url=get_setting("SUPABASE_URL", "").strip().rstrip("/"),
+        supabase_key=get_setting("SUPABASE_SECRET_KEY", "").strip(),
+        local_db_path=get_setting("RESUMEAI_DB_PATH", str(DEFAULT_LOCAL_DB)),
+    )
+
+
+def google_login_configured():
+    """
+    True when Streamlit's built-in Google login is set up in secrets:
+    an [auth] section with redirect_uri and cookie_secret, plus
+    [auth.google] with client_id, client_secret and server_metadata_url.
+    """
+
+    try:
+        import streamlit as st
+
+        auth = st.secrets.get("auth", {})
+        google = auth.get("google", {}) if auth else {}
+
+        needed_auth = ("redirect_uri", "cookie_secret")
+        needed_google = ("client_id", "client_secret", "server_metadata_url")
+
+        return all(str(auth.get(k, "")).strip() for k in needed_auth) and all(
+            str(google.get(k, "")).strip() for k in needed_google
+        )
+
+    except Exception:
+        return False

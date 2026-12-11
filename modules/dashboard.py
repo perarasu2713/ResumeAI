@@ -148,14 +148,14 @@ def _render_stats(status, profile_started):
         ui.stat_card(
             "Resume",
             "Ready" if status["resume_ready"] else "Not created",
-            "Generated in this session" if status["resume_ready"] else "Generate from your profile",
+            "Ready to download" if status["resume_ready"] else "Generate from your profile",
         )
 
     with col3:
         ui.stat_card(
             "Cover letter",
             "Ready" if status["cover_letter_ready"] else "Not created",
-            "Generated in this session" if status["cover_letter_ready"] else "Tailor one to a job",
+            "Ready to download" if status["cover_letter_ready"] else "Tailor one to a job",
         )
 
     with col4:
@@ -222,7 +222,7 @@ def _render_tools():
 
         ui.section_title(group, subtitle)
 
-        per_row = 4 if len(tools) % 4 == 0 or len(tools) >= 7 else 3
+        per_row = 4  # the same grid in every section, so cards line up down the page
 
         for row_start in range(0, len(tools), per_row):
 
@@ -322,7 +322,7 @@ def render_dashboard():
 
         _hero_stats()
 
-    ui.section_title("Overview", "Live status for this session")
+    ui.section_title("Overview", "Live status of your workspace")
     _render_stats(status, bool(profile.get("full_name")))
 
     if profile.get("full_name"):

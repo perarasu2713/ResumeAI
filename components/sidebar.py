@@ -23,6 +23,9 @@ NAV_GROUPS = [
 
 PAGES = [page for _, pages in NAV_GROUPS for page in pages]
 
+# Reached from the account card, not listed in the menu (its radio item is hidden).
+HIDDEN_PAGES = ["Account Settings"]
+
 
 def group_label_css():
     """CSS that draws each group label above its first navigation item."""
@@ -39,6 +42,11 @@ def group_label_css():
                 "font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; color: #8a94a6; pointer-events: none; }"
             )
         position += len(pages)
+
+    hidden_from = len(PAGES) + 1
+    rules.append(
+        f'[data-testid="stSidebar"] [role="radiogroup"] > label:nth-of-type(n+{hidden_from}) {{ display: none !important; }}'
+    )
 
     return "<style>" + "\n".join(rules) + "</style>"
 
@@ -76,7 +84,7 @@ def _status_row(label, done):
     return f'<div class="rai-progress-row"><span>{label}</span>{mark}</div>'
 
 
-def render_sidebar():
+def render_sidebar(user=None, on_logout=None, on_delete=None):
 
     with st.sidebar:
 
@@ -92,14 +100,19 @@ def render_sidebar():
             """
         )
 
+        if user is not None:
+            from components.account_menu import render_account_menu
+
+            render_account_menu(user, on_logout, on_delete)
+
         st.html(group_label_css())
 
-        if st.session_state.get("nav_page") not in PAGES:
+        if st.session_state.get("nav_page") not in PAGES + HIDDEN_PAGES:
             st.session_state.nav_page = "Dashboard"
 
         selected_page = st.radio(
             "Main Navigation",
-            PAGES,
+            PAGES + HIDDEN_PAGES,
             key="nav_page",
             format_func=_format_page,
             label_visibility="collapsed",
@@ -140,7 +153,7 @@ def render_sidebar():
 
         if backup:
             st.html(
-                f'<div class="rai-notice" style="margin-top:10px; font-size:12px;">🔁 <span>Gemini\'s daily limit was reached. '
+                f'<div class="rai-notice" style="margin-top:10px; font-size:12px;">🔁 <span>Gemini was busy or out of quota. '
                 f'{backup} answer{"s" if backup != 1 else ""} in this session came from the backup AI (Groq).</span></div>'
             )
 
